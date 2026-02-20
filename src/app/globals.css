@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #1a1a2e;
+  --purple-start: #7c5cbf;
+  --purple-mid: #6b4fa2;
+  --pink-end: #d94f8e;
+  --accent-purple: #6c5ce7;
+  --light-bg: #f5f3fa;
+  --card-bg: #ffffff;
+  --text-muted: #8b8b9e;
+  --border-light: #e8e5f0;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Home page gradient background */
+.home-gradient {
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #f0ecf9 30%,
+    #ede4f7 50%,
+    #f5e4f0 70%,
+    #fce8f0 100%
+  );
+}
+
+/* Loading/results page background */
+.results-bg {
+  background: #f5f3f8;
+}
+
+/* Gradient text for the "7days" logo */
+.gradient-text {
+  background: linear-gradient(135deg, #7c5cbf 0%, #8b6cc7 40%, #d94f8e 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Search bar shadow */
+.search-shadow {
+  box-shadow: 0 4px 24px rgba(108, 92, 231, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+
+/* Card shadow */
+.card-shadow {
+  box-shadow: 0 1px 8px rgba(108, 92, 231, 0.06), 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+/* Header bar bottom border/shadow */
+.header-border {
+  box-shadow: 0 1px 0 #e8e5f0, 0 2px 8px rgba(108, 92, 231, 0.04);
+}
+
+/* Orbiting dots animation for loading spinner */
+@keyframes orbit {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 0.4; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+.orbit-container {
+  animation: orbit 3s linear infinite;
+}
+
+.orbit-container-reverse {
+  animation: orbit 4s linear infinite reverse;
+}
+
+.pulse-dot {
+  animation: pulse-dot 1.5s ease-in-out infinite;
+}
+
+/* Source badge colors */
+.source-badge {
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+/* Suggestion chip hover */
+.chip-hover {
+  transition: all 0.2s ease;
+}
+.chip-hover:hover {
+  background: #ede8f8;
+  border-color: #c4b5e3;
+}
