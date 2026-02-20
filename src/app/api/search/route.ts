@@ -3,7 +3,7 @@
 // Example: GET /api/search?q=AI+news
 
 import { NextResponse } from 'next/server';
-import { fetchFromSerper } from '@/lib/adapters/serper';
+import { fetchAllSources } from '@/lib/adapters/serper';
 
 export async function GET(request: Request) {
   // Step 1: Get the query from the URL
@@ -19,10 +19,10 @@ export async function GET(request: Request) {
   }
 
   try {
-    // Step 3: Call Serper adapter
-    const items = await fetchFromSerper(query);
+    // Step 3: Fetch from all sources (web, reddit, x) in parallel
+    const items = await fetchAllSources(query);
 
-    // Step 4: Return results
+    // Step 4: Return combined results
     return NextResponse.json({
       query,
       count: items.length,

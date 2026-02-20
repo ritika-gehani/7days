@@ -16,7 +16,7 @@ export type Item = {
   snippet: string;
   url: string;
   source: Source;
-  publishedAt: Date;
+  publishedAt: string | null;
   author?: string;
   score?: number;
 };

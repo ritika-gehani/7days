@@ -1,30 +1,24 @@
 // Serper API adapter
 // Calls Serper API and returns normalized Item[]
 
-import { Item } from '@/lib/schemas';
+import { Item, Source } from '@/lib/schemas';
 import { WebSearchResponse } from '@/lib/schemas/serper.schema';
-import { normalizeWebResult } from './normalizers';
+import { normalizeResult } from './normalizers';
 
 const SERPER_API_URL = 'https://google.serper.dev/search';
 
 /**
- * Fetch web search results from Serper API
- * @param query - The search term (e.g., "AI news")
- * @param numResults - How many results to fetch (default 10)
- * @returns Array of normalized Items
+ * Raw Serper search — shared by all source-specific functions
  */
-export async function fetchFromSerper(
+async function searchSerper(
   query: string,
-  numResults: number = 10
-): Promise<Item[]> {
-  // Step 1: Get API key from environment variables
+  numResults: number
+): Promise<WebSearchResponse> {
   const apiKey = process.env.SERPER_API_KEY;
-
   if (!apiKey) {
     throw new Error('SERPER_API_KEY is not set in environment variables');
   }
 
-  // Step 2: Make POST request to Serper
   const response = await fetch(SERPER_API_URL, {
     method: 'POST',
     headers: {
@@ -34,19 +28,66 @@ export async function fetchFromSerper(
     body: JSON.stringify({
       q: query,
       num: numResults,
+      tbs: 'qdr:w',
     }),
   });
 
-  // Step 3: Check if request was successful
   if (!response.ok) {
     throw new Error(`Serper API error: ${response.status} ${response.statusText}`);
   }
 
-  // Step 4: Parse JSON response
-  const data: WebSearchResponse = await response.json();
+  return response.json();
+}
 
-  // Step 5: Convert each result to Item using normalizer
-  const items: Item[] = data.organic.map((result) => normalizeWebResult(result));
+/**
+ * Fetch general web results
+ */
+export async function fetchFromSerper(
+  query: string,
+  numResults: number = 10
+): Promise<Item[]> {
+  const data = await searchSerper(query, numResults);
+  return data.organic.map((result) => normalizeResult(result, 'web'));
+}
+
+/**
+ * Fetch Reddit results via Serper (site:reddit.com filter)
+ */
+export async function fetchRedditFromSerper(
+  query: string,
+  numResults: number = 5
+): Promise<Item[]> {
+  const data = await searchSerper(`${query} site:reddit.com`, numResults);
+  return data.organic.map((result) => normalizeResult(result, 'reddit'));
+}
+
+/**
+ * Fetch X/Twitter results via Serper (site:x.com filter)
+ */
+export async function fetchTwitterFromSerper(
+  query: string,
+  numResults: number = 5
+): Promise<Item[]> {
+  const data = await searchSerper(`${query} site:x.com OR site:twitter.com`, numResults);
+  return data.organic.map((result) => normalizeResult(result, 'x'));
+}
+
+/**
+ * Fetch from all sources in parallel and combine
+ */
+export async function fetchAllSources(
+  query: string
+): Promise<Item[]> {
+  const [web, reddit, twitter] = await Promise.allSettled([
+    fetchFromSerper(query, 10),
+    fetchRedditFromSerper(query, 5),
+    fetchTwitterFromSerper(query, 5),
+  ]);
+
+  const items: Item[] = [];
+  if (web.status === 'fulfilled') items.push(...web.value);
+  if (reddit.status === 'fulfilled') items.push(...reddit.value);
+  if (twitter.status === 'fulfilled') items.push(...twitter.value);
 
   return items;
 }
